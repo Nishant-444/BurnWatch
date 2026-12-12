@@ -82,14 +82,14 @@ Lightning Tables enabled on: `costguard_resources, costguard_resource_state, cos
 
 ### Task 0: Prerequisites (USER, ~20 min)
 
-- [ ] Create in Confluent Cloud console and paste into `.env` (from `.env.example`, Task 1):
+- [x] Create in Confluent Cloud console and paste into `.env` (from `.env.example`, Task 1):
   - Kafka API key for `lkc-v79zovn` → `KAFKA_API_KEY/SECRET`
   - Schema Registry API key for the env → `SR_URL`, `SR_API_KEY/SECRET`
   - Cloud API key (service account with **MetricsViewer** + **CloudClusterAdmin** on the cluster) → `CLOUD_API_KEY/SECRET`
   - Flink API key for env `env-0mxq86`, region aws/us-east-1 → `FLINK_API_KEY/SECRET`
   - Global API key with **DeveloperRead** on the costguard_ topics + SR → `LIGHTNING_API_KEY/SECRET`
   - `CONFLUENT_ORG_ID` (console → org settings), `FLINK_COMPUTE_POOL_ID` (lfcp-…), `KAFKA_BOOTSTRAP`.
-- [ ] Look up the AWS us-east-1 Flink price per CFU-hour on the Confluent pricing page / console cost estimator → `CFU_PRICE_USD_PER_HOUR`.
+- [x] Look up the AWS us-east-1 Flink price per CFU-hour on the Confluent pricing page / console cost estimator → `CFU_PRICE_USD_PER_HOUR`.
 - [ ] Create an empty public GitHub repo (e.g. `costguard`).
 
 ### Task 1: Scaffold, config, SQL splitting, Flink submitter
@@ -109,7 +109,7 @@ Lightning Tables enabled on: `costguard_resources, costguard_resource_state, cos
     - `stop_statement(name: str) -> None` — PATCH `/statements/{name}`, header `Content-Type: application/json-patch+json`, body `[{"op":"replace","path":"/spec/stopped","value":true}]`.
   - `scripts/run_flink.py <file.sql> [--prefix costguard-<stem>]`: names statements `costguard-<stem>-<n>`, submits in order, waits for `COMPLETED` (DDL) or `RUNNING` (INSERT/streaming), prints name + phase. Adds property `sql.tables.scan.idle-timeout=30 s` to every statement.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```python
 # tests/test_sqlfiles.py
@@ -141,11 +141,11 @@ def test_allowlist_parses_comma_list(monkeypatch):
     assert Settings(_env_file=None, **REQUIRED).allowlist_prefixes == ["coldchain-", "demo-"]
 ```
 
-- [ ] **Step 2:** `python -m venv .venv; .venv\Scripts\pip install -r requirements.txt; .venv\Scripts\pytest -q` → FAIL (imports missing).
-- [ ] **Step 3:** Implement the interfaces above. `git init`, `.gitignore` covers `.env`, `.venv/`, `__pycache__/`.
-- [ ] **Step 4:** `.venv\Scripts\pytest -q` → all pass.
-- [ ] **Step 5:** Live smoke (needs Task 0): `.venv\Scripts\python -c "from costguard.confluent_api import FlinkApi; from costguard.config import get_settings; print([s['name'] for s in FlinkApi(get_settings()).list_statements()][:5])"` → prints existing `coldchain-…` names.
-- [ ] **Step 6:** Commit `feat: scaffold config, sql splitter, flink api`.
+- [x] **Step 2:** `python -m venv .venv; .venv\Scripts\pip install -r requirements.txt; .venv\Scripts\pytest -q` → FAIL (imports missing).
+- [x] **Step 3:** Implement the interfaces above. `git init`, `.gitignore` covers `.env`, `.venv/`, `__pycache__/`.
+- [x] **Step 4:** `.venv\Scripts\pytest -q` → all pass.
+- [x] **Step 5:** Live smoke (needs Task 0): `.venv\Scripts\python -c "from costguard.confluent_api import FlinkApi; from costguard.config import get_settings; print([s['name'] for s in FlinkApi(get_settings()).list_statements()][:5])"` → prints existing `coldchain-…` names.
+- [x] **Step 6:** Commit `feat: scaffold config, sql splitter, flink api`.
 
 ### Task 2: Flink tables (topics + schemas) and Avro Kafka I/O
 
@@ -162,12 +162,12 @@ def test_allowlist_parses_comma_list(monkeypatch):
   - `to_avro_ts(dt: datetime) -> datetime` (ensures tz-aware UTC; Flink TIMESTAMP_LTZ(3) maps to `timestamp-millis`).
   - `scripts/export_schemas.py` writes `schemas/<topic>-value.avsc` for every `costguard_*` subject.
 
-- [ ] **Step 1: Write failing test** — `test_key_record_wraps_key_field`: `key_record("costguard_usage", "r1") == {"resource_id": "r1"}` and for `costguard_decisions` → `{"incident_id": ...}` (mapping `KEY_FIELDS: dict[str,str]` in `kafka_io.py`). `test_to_avro_ts_makes_naive_utc`.
-- [ ] **Step 2:** `pytest tests/test_kafka_io.py -q` → FAIL.
-- [ ] **Step 3:** Implement; write `flink/01_tables.sql`.
-- [ ] **Step 4:** `pytest -q` → PASS. Then `.venv\Scripts\python scripts\run_flink.py flink\01_tables.sql` → 9 statements `COMPLETED`; console Topics page lists 9 `costguard_*` topics with schemas.
-- [ ] **Step 5:** Smoke: produce one usage record via `AvroProducer` and `SELECT * FROM costguard_usage` in the SQL workspace shows it. If the key serializer rejects the record, inspect the key subject in SR and adjust `KEY_FIELDS` (Flink names the key record field after the PK/distribution column).
-- [ ] **Step 6:** `python scripts\export_schemas.py` → `schemas/*.avsc` present. Commit `feat: flink tables and avro kafka io`.
+- [x] **Step 1: Write failing test** — `test_key_record_wraps_key_field`: `key_record("costguard_usage", "r1") == {"resource_id": "r1"}` and for `costguard_decisions` → `{"incident_id": ...}` (mapping `KEY_FIELDS: dict[str,str]` in `kafka_io.py`). `test_to_avro_ts_makes_naive_utc`.
+- [x] **Step 2:** `pytest tests/test_kafka_io.py -q` → FAIL.
+- [x] **Step 3:** Implement; write `flink/01_tables.sql`.
+- [x] **Step 4:** `pytest -q` → PASS. Then `.venv\Scripts\python scripts\run_flink.py flink\01_tables.sql` → 9 statements `COMPLETED`; console Topics page lists 9 `costguard_*` topics with schemas.
+- [x] **Step 5:** Smoke: produce one usage record via `AvroProducer` and `SELECT * FROM costguard_usage` in the SQL workspace shows it. If the key serializer rejects the record, inspect the key subject in SR and adjust `KEY_FIELDS` (Flink names the key record field after the PK/distribution column).
+- [x] **Step 6:** `python scripts\export_schemas.py` → `schemas/*.avsc` present. Commit `feat: flink tables and avro kafka io`.
 
 ### Task 3: Simulator
 
@@ -184,7 +184,7 @@ def test_allowlist_parses_comma_list(monkeypatch):
   - `SimEngine(catalog, rng: random.Random)`: `.tick(now) -> list[dict]` usage records (one per resource; `records_in = int(base_records_per_sample * records_multiplier * diurnal * noise)` with noise ±10%; STOPPED resources emit `status="STOPPED", units=0`); `.trigger(scenario: str) -> str` (forgotten-dev-cluster → `records_multiplier=0`; runaway-autoscale → `units = base_units*6`, records unchanged; nightly-batch → `units = base_units*5, records_multiplier=5`; unknown → `ValueError`); `.apply_action(action: dict) -> None` (only `source=="SIM"` and `result=="DONE"`: STOP_STATEMENT/NOTIFY_OWNER→ ignore for NOTIFY; STOP→`running=False`; SCALE_DOWN→`units=base_units`); `.registry_records(now) -> list[dict]` (`source="SIM"`, `action_allowlisted=True`).
   - `simulator.py`: every `sim_interval_s` produce `tick()` to `costguard_usage` and `registry_records()` to `costguard_resources`; background thread consumes `costguard_sim_commands` (→ `trigger`) and `costguard_actions` (→ `apply_action`); CLI `python simulator.py [--trigger <scenario>]` (`--trigger` produces one command and exits).
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```python
 def test_tick_emits_one_record_per_resource_with_cost_fields(): ...
@@ -201,9 +201,9 @@ def test_apply_action_ignores_real_and_non_done(): ...
 def test_unknown_scenario_raises(): ...
 ```
 
-- [ ] **Step 2:** `pytest tests/test_sim.py -q` → FAIL. **Step 3:** implement. **Step 4:** PASS.
-- [ ] **Step 5:** Live: `python simulator.py` for 1 min → SQL workspace `SELECT COUNT(*) FROM costguard_usage` grows by 20 per interval.
-- [ ] **Step 6:** Commit `feat: simulator with scenarios`.
+- [x] **Step 2:** `pytest tests/test_sim.py -q` → FAIL. **Step 3:** implement. **Step 4:** PASS.
+- [x] **Step 5:** Live: `python simulator.py` for 1 min → SQL workspace `SELECT COUNT(*) FROM costguard_usage` grows by 20 per interval.
+- [x] **Step 6:** Commit `feat: simulator with scenarios`.
 
 ### Task 4: Resource state + anomalies (Flink)
 
