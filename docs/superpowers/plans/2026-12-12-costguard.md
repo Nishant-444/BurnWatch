@@ -355,11 +355,11 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
   - `statement_to_resource(stmt: dict, allowlist_prefixes: list[str], now: datetime) -> dict` — `owner = spec.principal` (fallback `"unknown"`), `env="DEMO"`, `expected_pattern=None`, `action_allowlisted = any(name.startswith(p) for p in allowlist_prefixes)`, `resource_name = name`.
   - `collector.py`: every `collector_interval_s`: list → filter → metrics → produce resources then usage.
 
-- [ ] **Step 1: failing tests** — `test_should_track_excludes_costguard_and_stopped`, `test_statement_to_usage_uses_one_cfu_and_config_price`, `test_allowlist_prefix_marks_coldchain_only`, `test_records_by_statement_sums_and_defaults_zero` (MockTransport), plus `test_list_statements_follows_page_token` already in Task 1.
-- [ ] **Step 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Live: `python collector.py` → within ~4 min IDLE anomalies → incidents for the running `coldchain-guardian-actions-…` and `coldchain-shipment-health-…` statements with verdict WASTE/STOP_STATEMENT.
-- [ ] **Step 6:** Real stop rehearsal: with `EXECUTE_REAL_ACTIONS=false` approve a coldchain incident → `DRY_RUN`, no API call. Do **not** stop a real statement yet; `EXECUTE_REAL_ACTIONS=true` is set only for the final demo recording (Task 12). If the PATCH shape fails then, fix `stop_statement` (fallback: `PUT` the full statement with `spec.stopped: true`) and update the Task 1 test to the corrected shape.
-- [ ] **Step 7:** Commit `feat: real confluent statements collector`.
+- [x] **Step 1: failing tests** — `test_should_track_excludes_costguard_and_stopped`, `test_statement_to_usage_uses_one_cfu_and_config_price`, `test_allowlist_prefix_marks_coldchain_only`, `test_records_by_statement_sums_and_defaults_zero` (MockTransport), plus `test_list_statements_follows_page_token` already in Task 1.
+- [x] **Step 2–4:** FAIL → implement → PASS.
+- [x] **Step 5:** Live: `python collector.py` → within ~4 min IDLE anomalies → incidents for the running `coldchain-guardian-actions-…` and `coldchain-shipment-health-…` statements with verdict WASTE/STOP_STATEMENT.
+- [x] **Step 6:** Real stop rehearsal: with `EXECUTE_REAL_ACTIONS=false` approve a coldchain incident → `DRY_RUN`, no API call. Do **not** stop a real statement yet; `EXECUTE_REAL_ACTIONS=true` is set only for the final demo recording (Task 12). If the PATCH shape fails then, fix `stop_statement` (fallback: `PUT` the full statement with `spec.stopped: true`) and update the Task 1 test to the corrected shape.
+- [x] **Step 7:** Commit `feat: real confluent statements collector`.
 
 ### Task 10: UI (timebox ~4h)
 
