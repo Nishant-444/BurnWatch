@@ -272,8 +272,8 @@ WINDOW s AS (PARTITION BY resource_id ORDER BY event_ts RANGE BETWEEN INTERVAL '
 - Consumes: `costguard_anomalies`.
 - Produces: `costguard_incidents` rows; model `costguard_llm`; agent `costguard_agent`.
 
-- [ ] **Step 1:** In SQL workspace run `SHOW MODELS;` then `SHOW CREATE MODEL <the pit-decisions text-gen model>;` and `SHOW CONNECTIONS;`. Write `flink/04_agent.sql` with `CREATE MODEL costguard_llm` reusing that connection/provider options (`'task'='text_generation'`). If no usable connection exists, stop and ask the user to create one (their LLM key) — do not invent credentials.
-- [ ] **Step 2:** Agent:
+- [x] **Step 1:** In SQL workspace run `SHOW MODELS;` then `SHOW CREATE MODEL <the pit-decisions text-gen model>;` and `SHOW CONNECTIONS;`. Write `flink/04_agent.sql` with `CREATE MODEL costguard_llm` reusing that connection/provider options (`'task'='text_generation'`). If no usable connection exists, stop and ask the user to create one (their LLM key) — do not invent credentials.
+- [x] **Step 2:** Agent:
 ```sql
 CREATE AGENT costguard_agent
 USING MODEL costguard_llm
@@ -282,7 +282,7 @@ COMMENT 'Judges cost anomalies and recommends a fix for human approval'
 WITH ('max_iterations' = '3');
 ```
 (Escape inner single quotes per Flink SQL — `''`.)
-- [ ] **Step 3:** `05_incidents.sql`:
+- [x] **Step 3:** `05_incidents.sql`:
 ```sql
 INSERT INTO costguard_incidents
 SELECT a.anomaly_id AS incident_id, a.resource_id, a.resource_name, a.resource_type, a.source, a.kind,
@@ -302,8 +302,8 @@ LATERAL TABLE(AI_RUN_AGENT('costguard_agent',
   a.anomaly_id)) AS r(status, response);
 ```
 If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.response, '\{.*\}', 0)` before `JSON_VALUE` (use a CTE/view).
-- [ ] **Step 4:** Run both files. Trigger all 3 scenarios. Verify via `LightningClient`/workspace: runaway-autoscale → `WASTE`/`SCALE_DOWN`; forgotten-dev-cluster → `WASTE`/`STOP_STATEMENT`; nightly-batch → `EXPECTED`/`NONE`. Any row with unparseable response → `UNSURE`/`NOTIFY_OWNER` (Review Focus 1). If verdicts are wrong, tune the prompt (not the thresholds) and re-create the agent (`CREATE OR REPLACE`/drop+create).
-- [ ] **Step 5:** Commit `feat: streaming agent and incidents`.
+- [x] **Step 4:** Run both files. Trigger all 3 scenarios. Verify via `LightningClient`/workspace: runaway-autoscale → `WASTE`/`SCALE_DOWN`; forgotten-dev-cluster → `WASTE`/`STOP_STATEMENT`; nightly-batch → `EXPECTED`/`NONE`. Any row with unparseable response → `UNSURE`/`NOTIFY_OWNER` (Review Focus 1). If verdicts are wrong, tune the prompt (not the thresholds) and re-create the agent (`CREATE OR REPLACE`/drop+create).
+- [x] **Step 5:** Commit `feat: streaming agent and incidents`.
 
 ### Task 7: Decisions producer (UI backend piece) + suppressions (Flink)
 
