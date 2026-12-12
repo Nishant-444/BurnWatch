@@ -241,11 +241,11 @@ WINDOW s AS (PARTITION BY resource_id ORDER BY event_ts RANGE BETWEEN INTERVAL '
 - `evidence` built with CONCAT, e.g. `'RUNNING with 0 records in last 5 min; running since ' || CAST(running_since AS STRING) || '; cost $' || CAST(ROUND(cost_per_hour_usd, 2) AS STRING) || '/h'`.
 - Enrich via temporal joins `FOR SYSTEM_TIME AS OF a.event_ts` on `costguard_resources` (owner, team, env, expected_pattern) and LEFT temporal join on `costguard_suppressions`, keeping rows where `s.until_ts IS NULL OR s.until_ts < a.event_ts`. Statement property `sql.tables.scan.idle-timeout=30 s` (set by run_flink) prevents an empty suppressions table from stalling watermarks.
 
-- [ ] **Step 1:** `python scripts\run_flink.py flink\02_resource_state.sql` → RUNNING. With simulator running, `SELECT * FROM costguard_resource_state` → 20 rows, `spend_ratio ≈ 1`.
-- [ ] **Step 2:** `python scripts\run_flink.py flink\03_anomalies.sql` → RUNNING. `SELECT * FROM costguard_anomalies` → 0 rows at steady state (if non-zero, tighten noise/thresholds; record the change).
-- [ ] **Step 3:** `python simulator.py --trigger runaway-autoscale` → within ~1 min one SPIKE anomaly for `sim-ml-platform-feature-job`, `usd_at_risk_per_day > 0`.
-- [ ] **Step 4:** `--trigger forgotten-dev-cluster` → within ~3 min one IDLE anomaly for `sim-growth-dev-kafka`.
-- [ ] **Step 5:** Commit `feat: flink resource state and anomaly detection`.
+- [x] **Step 1:** `python scripts\run_flink.py flink\02_resource_state.sql` → RUNNING. With simulator running, `SELECT * FROM costguard_resource_state` → 20 rows, `spend_ratio ≈ 1`.
+- [x] **Step 2:** `python scripts\run_flink.py flink\03_anomalies.sql` → RUNNING. `SELECT * FROM costguard_anomalies` → 0 rows at steady state (if non-zero, tighten noise/thresholds; record the change).
+- [x] **Step 3:** `python simulator.py --trigger runaway-autoscale` → within ~1 min one SPIKE anomaly for `sim-ml-platform-feature-job`, `usd_at_risk_per_day > 0`.
+- [x] **Step 4:** `--trigger forgotten-dev-cluster` → within ~3 min one IDLE anomaly for `sim-growth-dev-kafka`.
+- [x] **Step 5:** Commit `feat: flink resource state and anomaly detection`.
 
 ### Task 5: Lightning Tables enablement + query client
 
