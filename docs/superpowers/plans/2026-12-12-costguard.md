@@ -258,11 +258,11 @@ WINDOW s AS (PARTITION BY resource_id ORDER BY event_ts RANGE BETWEEN INTERVAL '
   - `rows_from_response(payload: dict) -> list[dict]` — zips `result.schema.columns[*].name` with each `result.data` row.
   - `LightningClient(settings, http=None)`: `.query(sql: str, max_rows: int = 500) -> QueryResult` where `QueryResult(rows: list[dict], ready: bool)`. POST `https://sql.us-east-1.aws.confluent.cloud/query/v1`, Basic lightning key. 200 → rows; 202 → poll `Location` until SUCCEEDED then GET each `result_urls` (no auth header) and merge; 404 → `QueryResult([], ready=False)`; 429 → one retry after 1s, then `QueryResult([], ready=False)`; other errors raise.
 
-- [ ] **Step 1: failing tests** — `test_build_query_body_shape`, `test_rows_from_response_zips_columns`, `test_query_404_returns_empty_and_flags_not_ready`, `test_query_429_retries_once`, `test_query_202_polls_and_downloads` (MockTransport).
-- [ ] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** PASS.
-- [ ] **Step 5:** `python scripts\enable_lightning.py` → 6 topics Active (console Topics page "Lightning Tables" column = Active).
-- [ ] **Step 6:** `python -c "...LightningClient(get_settings()).query('SELECT * FROM costguard_resource_state LIMIT 5')"` → 5 rows, `ready=True`. Note in README whether `COUNT`/`SUM` work (likely not; UI aggregates in Python regardless).
-- [ ] **Step 7:** Commit `feat: lightning tables enablement and query client`.
+- [x] **Step 1: failing tests** — `test_build_query_body_shape`, `test_rows_from_response_zips_columns`, `test_query_404_returns_empty_and_flags_not_ready`, `test_query_429_retries_once`, `test_query_202_polls_and_downloads` (MockTransport).
+- [x] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** PASS.
+- [x] **Step 5:** `python scripts\enable_lightning.py` → 6 topics Active (console Topics page "Lightning Tables" column = Active).
+- [x] **Step 6:** `python -c "...LightningClient(get_settings()).query('SELECT * FROM costguard_resource_state LIMIT 5')"` → 5 rows, `ready=True`. Note in README whether `COUNT`/`SUM` work (likely not; UI aggregates in Python regardless).
+- [x] **Step 7:** Commit `feat: lightning tables enablement and query client`.
 
 ### Task 6: Model, Streaming Agent, incidents (Flink)
 
