@@ -338,10 +338,10 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
     - REAL with SCALE_DOWN → `NONE/BLOCKED` (not supported for real).
   - `executor.py`: consumes `costguard_decisions` (group `costguard-executor`); keeps `done: set[str]` seeded on start by reading `SELECT incident_id FROM costguard_actions`; looks up incident (`SELECT * FROM costguard_incidents WHERE incident_id = '<id>'`) and resource (`costguard_resources`) via Lightning; on `STOP_REAL` calls `stop_statement(resource_name)`, on exception writes `FAILED` with message; produces to `costguard_actions` with `source` from incident.
 
-- [ ] **Step 1: failing tests** — one per bullet above, plus `test_not_allowlisted_blocks`, `test_real_disabled_is_dry_run`, `test_executor_idempotent_per_incident` (drive the executor's `handle(decision)` with fakes twice for the same id → exactly one action produced and at most one `stop_statement` call).
-- [ ] **Step 2–4:** FAIL → implement (`handle(decision: dict) -> ActionPlan | None` as the testable unit in `executor.py` with injected fakes) → PASS.
-- [ ] **Step 5:** Live (sim): approve the forgotten-dev-cluster incident by `publish_decision` → `costguard_actions` row `DONE`, simulator shows the resource STOPPED, `costguard_resource_state.cost_per_hour_usd` for it drops to 0.
-- [ ] **Step 6:** Commit `feat: executor with allowlist and dry-run guard`.
+- [x] **Step 1: failing tests** — one per bullet above, plus `test_not_allowlisted_blocks`, `test_real_disabled_is_dry_run`, `test_executor_idempotent_per_incident` (drive the executor's `handle(decision)` with fakes twice for the same id → exactly one action produced and at most one `stop_statement` call).
+- [x] **Step 2–4:** FAIL → implement (`handle(decision: dict) -> ActionPlan | None` as the testable unit in `executor.py` with injected fakes) → PASS.
+- [x] **Step 5:** Live (sim): approve the forgotten-dev-cluster incident by `publish_decision` → `costguard_actions` row `DONE`, simulator shows the resource STOPPED, `costguard_resource_state.cost_per_hour_usd` for it drops to 0.
+- [x] **Step 6:** Commit `feat: executor with allowlist and dry-run guard`.
 
 ### Task 9: Real collector
 
