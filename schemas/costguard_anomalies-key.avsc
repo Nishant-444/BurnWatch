@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "costguard_anomalies_key",
+  "namespace": "org.apache.flink.avro.generated.record",
+  "fields": [
+    {
+      "name": "anomaly_id",
+      "type": "string"
+    }
+  ]
+}

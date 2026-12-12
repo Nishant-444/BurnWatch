@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "costguard_actions_key",
+  "namespace": "org.apache.flink.avro.generated.record",
+  "fields": [
+    {
+      "name": "incident_id",
+      "type": "string"
+    }
+  ]
+}

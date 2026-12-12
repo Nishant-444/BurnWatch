@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "costguard_resource_state_key",
+  "namespace": "org.apache.flink.avro.generated.record",
+  "fields": [
+    {
+      "name": "resource_id",
+      "type": "string"
+    }
+  ]
+}

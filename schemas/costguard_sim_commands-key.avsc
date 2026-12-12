@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "costguard_sim_commands_key",
+  "namespace": "org.apache.flink.avro.generated.record",
+  "fields": [
+    {
+      "name": "command_id",
+      "type": "string"
+    }
+  ]
+}
