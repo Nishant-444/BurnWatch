@@ -315,10 +315,10 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
   - `publish_decision(producer: AvroProducer, record: dict) -> None` (key `incident_id`).
   - `06_suppressions.sql`: `INSERT INTO costguard_suppressions SELECT resource_id, CONCAT(decision, ': ', reason), decided_at + INTERVAL '24' HOUR, decided_at FROM costguard_decisions WHERE decision IN ('REJECT','SNOOZE');`
 
-- [ ] **Step 1: failing tests** — `test_reject_requires_reason`, `test_invalid_decision_raises`, `test_snooze_default_reason`.
-- [ ] **Step 2–4:** FAIL → implement → PASS; run `06_suppressions.sql` → RUNNING.
-- [ ] **Step 5:** Live: publish a REJECT for the nightly-batch incident → `costguard_suppressions` row appears; re-trigger nightly-batch next hour bucket → no new anomaly while suppressed.
-- [ ] **Step 6:** Commit `feat: human decisions and suppression feedback loop`.
+- [x] **Step 1: failing tests** — `test_reject_requires_reason`, `test_invalid_decision_raises`, `test_snooze_default_reason`.
+- [x] **Step 2–4:** FAIL → implement → PASS; run `06_suppressions.sql` → RUNNING.
+- [x] **Step 5:** Live: publish a REJECT for the nightly-batch incident → `costguard_suppressions` row appears; re-trigger nightly-batch next hour bucket → no new anomaly while suppressed.
+- [x] **Step 6:** Commit `feat: human decisions and suppression feedback loop`.
 
 ### Task 8: Executor
 
