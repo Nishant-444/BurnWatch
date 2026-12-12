@@ -373,10 +373,10 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
   - Routes: `GET /` (shell with htmx `hx-get="/partials/dashboard" hx-trigger="load, every 3s"`), `GET /partials/dashboard`, `POST /incidents/{incident_id}/decision` (form `decision`, `reason`; looks up resource_id from incident; returns refreshed partial), `POST /demo/{scenario}` (produces sim command), `GET /api/burn` (JSON ring buffer, last 30 min, sampled per poll, per team for Chart.js).
   - Layout per spec §7.5 sketch: header KPIs (live burn $/h, saved today, open incidents, CFU rate shown "priced at $X/CFU-h"), burn chart by team, incident cards with Approve / Reject (reason input) / Snooze, decision log with result chips (DONE green, DRY_RUN grey, BLOCKED amber, FAILED red), demo controls (3 buttons). REAL badge visually distinct.
 
-- [ ] **Step 1: failing tests** — `test_burn_sums_running_only`, `test_saved_today_accrues_from_done_actions` (one DONE action $2/h executed 30 min ago → 1.0), `test_decided_incident_leaves_open_list`, `test_unsure_incident_renders_without_rationale_json`, `test_dashboard_renders_when_tables_not_ready` (FastAPI TestClient with fake LightningClient returning `ready=False` → 200 and "warming up" in body), `test_decision_post_publishes_record` (fake producer captures one APPROVE record with correct incident_id/resource_id).
-- [ ] **Step 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Live: `uvicorn ui.app:app --port 8080`, open http://localhost:8080, run full loop with all 3 scenarios + the real coldchain incident (dry run). Screenshot for README.
-- [ ] **Step 6:** Commit `feat: decision UI`.
+- [x] **Step 1: failing tests** — `test_burn_sums_running_only`, `test_saved_today_accrues_from_done_actions` (one DONE action $2/h executed 30 min ago → 1.0), `test_decided_incident_leaves_open_list`, `test_unsure_incident_renders_without_rationale_json`, `test_dashboard_renders_when_tables_not_ready` (FastAPI TestClient with fake LightningClient returning `ready=False` → 200 and "warming up" in body), `test_decision_post_publishes_record` (fake producer captures one APPROVE record with correct incident_id/resource_id).
+- [x] **Step 2–4:** FAIL → implement → PASS.
+- [x] **Step 5:** Live: `uvicorn ui.app:app --port 8080`, open http://localhost:8080, run full loop with all 3 scenarios + the real coldchain incident (dry run). Screenshot for README.
+- [x] **Step 6:** Commit `feat: decision UI`.
 
 ### Task 11 (stretch, timebox 1h): Agent queries Lightning Tables via MCP
 

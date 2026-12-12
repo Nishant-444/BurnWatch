@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CostGuard</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span> CostGuard
+      <span class="sub">real-time cloud-waste guard · Confluent Flink + Streaming Agents + Lightning Tables</span>
+    </div>
+    <div class="mode {{ 'live' if execute_real else 'dry' }}">
+      {% if execute_real %}REAL ACTIONS ENABLED{% else %}real actions: dry run{% endif %}
+      · operator <b>{{ decided_by }}</b>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+    <section class="grid2">
+      <div class="panel">
+        <h2>Burn by team <small>$/h, last 30 min</small></h2>
+        <div class="chart-wrap"><canvas id="burnChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h2>Demo controls <small>simulated teams</small></h2>
+        <div class="demo-buttons">
+          {% for s in scenarios %}
+          <button class="btn ghost" hx-post="/demo/{{ s }}" hx-target="#demo-result" hx-swap="innerHTML"
+                  hx-disabled-elt="this">Trigger {{ s }}</button>
+          {% endfor %}
+        </div>
+        <div id="demo-result" class="demo-result"></div>
+        <p class="hint">Dollar figures come from deterministic Flink math
+          (units × unit price; Flink statements priced at ${{ '%.4f'|format(cfu_price) }}/CFU-h).
+          The agent only judges and recommends — a human approves every action.</p>
+      </div>
+    </section>
+
+    <section id="dashboard"
+             hx-get="/partials/dashboard"
+             hx-trigger="load, every 3s [shouldPoll()]"
+             hx-swap="innerHTML">
+      <div class="banner warming">Connecting to Lightning Tables…</div>
+    </section>
+  </main>
+
+<script>
+  // Don't re-render while the operator is typing a reject reason.
+  function shouldPoll() {
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('#dashboard') && a.tagName === 'INPUT') return false;
+    return ![...document.querySelectorAll('#dashboard input[name=reason]')].some(i => i.value.trim());
+  }
+
+  const PALETTE = ['#4f9cf9', '#f59e42', '#3ecf8e', '#e5484d', '#a78bfa', '#facc15', '#22d3ee', '#f472b6'];
+  const ctx = document.getElementById('burnChart');
+  const chart = new Chart(ctx, {
+    type: 'line',
+    data: {labels: [], datasets: []},
+    options: {
+      animation: false, responsive: true, maintainAspectRatio: false,
+      interaction: {mode: 'index', intersect: false},
+      elements: {point: {radius: 0}, line: {tension: 0.25, borderWidth: 1.5}},
+      scales: {
+        x: {ticks: {color: '#8a94a6', maxTicksLimit: 8}, grid: {color: '#1f2633'}},
+        y: {stacked: true, beginAtZero: true, ticks: {color: '#8a94a6', callback: v => '$' + v}, grid: {color: '#1f2633'}}
+      },
+      plugins: {
+        legend: {labels: {color: '#c9d1e0', boxWidth: 10}},
+        tooltip: {callbacks: {label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}/h`}}
+      }
+    }
+  });
+  async function refreshChart() {
+    try {
+      const r = await fetch('/api/burn');
+      const j = await r.json();
+      chart.data.labels = j.labels;
+      chart.data.datasets = j.datasets.map((d, i) => ({
+        ...d, fill: true,
+        borderColor: PALETTE[i % PALETTE.length],
+        backgroundColor: PALETTE[i % PALETTE.length] + '33'
+      }));
+      chart.update();
+    } catch (e) { /* next poll retries */ }
+  }
+  document.body.addEventListener('htmx:afterSwap', e => { if (e.detail.target.id === 'dashboard') refreshChart(); });
+</script>
+</body>
+</html>

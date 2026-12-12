@@ -1,0 +1,96 @@
+{% if not d.ready %}
+<div class="banner warming">Lightning Tables warming up — showing what is available; retrying every 3s.
+  {% if error %}<span class="err-detail">{{ error }}</span>{% endif %}</div>
+{% endif %}
+{% if flash %}<div class="flash {{ flash_kind }}">{{ flash }}</div>{% endif %}
+
+<section class="kpis" id="kpis" hx-swap-oob="true">
+  <div class="kpi">
+    <div class="label">Live burn</div>
+    <div class="value burn">${{ '%.2f'|format(d.burn_per_hour) }}<span>/h</span></div>
+    <div class="foot">{{ d.running_resources }} running resources · ${{ '%.0f'|format(d.burn_per_hour * 24) }}/day</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Saved today</div>
+    <div class="value saved">${{ '%.2f'|format(d.saved_today_usd) }}</div>
+    <div class="foot">now saving ${{ '%.2f'|format(d.saved_per_hour) }}/h</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Open incidents</div>
+    <div class="value {{ 'alert' if d.open_incidents else '' }}">{{ d.open_incidents|length }}</div>
+    <div class="foot">awaiting a human decision</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Pricing</div>
+    <div class="value small">${{ '%.4f'|format(cfu_price) }}<span>/CFU-h</span></div>
+    <div class="foot">real Flink statements priced at ${{ '%.4f'|format(cfu_price) }}/CFU-h</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Incidents <small>judged by the Streaming Agent · newest first</small></h2>
+  {% if not d.open_incidents %}
+  <p class="empty">No open incidents. Trigger a demo scenario above or wait for the collector.</p>
+  {% endif %}
+  <div class="cards">
+  {% for c in d.open_incidents %}
+  <article class="card verdict-{{ c.verdict|lower }} {{ 'is-real' if c.badge == 'REAL' else '' }}" id="card-{{ c.incident_id }}">
+    <div class="card-head">
+      <span class="badge {{ c.badge|lower }}">{{ c.badge }}</span>
+      <span class="kind">{{ c.kind }}</span>
+      <h3 title="{{ c.resource_id }}">{{ c.resource_name }}</h3>
+      <span class="risk">${{ '%.2f'|format(c.usd_at_risk_per_day) }}<small>/day at risk</small></span>
+    </div>
+    <div class="meta">{{ c.resource_type }} · owner <b>{{ c.owner }}</b> · team <b>{{ c.team }}</b>
+      {% if c.env %}· <span class="env env-{{ c.env|lower }}">{{ c.env }}</span>{% endif %}
+      · now ${{ '%.2f'|format(c.cost_per_hour_usd) }}/h
+      {% if c.detected_at %}· detected {{ c.detected_at.strftime('%H:%M:%S') }}Z{% endif %}
+      {% if c.earlier %}· <span class="repeats" title="older undecided incidents for this resource; deciding this one closes them">+{{ c.earlier }} earlier</span>{% endif %}</div>
+    <p class="evidence">{{ c.evidence }}</p>
+    {% if c.expected_pattern %}<p class="pattern">Expected pattern: {{ c.expected_pattern }}</p>{% endif %}
+    <div class="agent">
+      <span class="verdict">{{ c.verdict }}</span>
+      <span class="arrow">→</span>
+      <span class="action">{{ c.recommended_action }}</span>
+      <span class="conf" title="agent confidence">
+        <span class="bar"><span style="width: {{ (c.confidence * 100)|round|int }}%"></span></span>
+        {{ (c.confidence * 100)|round|int }}%</span>
+      <p class="rationale">{{ c.rationale }}</p>
+    </div>
+    <form class="decide" hx-post="/incidents/{{ c.incident_id|urlencode }}/decision" hx-target="#dashboard"
+          hx-swap="innerHTML" hx-disabled-elt="find button">
+      <button class="btn approve" name="decision" value="APPROVE"
+              title="{{ 'Approve ' ~ c.recommended_action if c.actionable else 'Approve (no automated fix: owner is notified)' }}">
+        Approve{% if c.actionable %} {{ c.recommended_action|replace('_', ' ')|lower }}{% endif %}</button>
+      <input name="reason" placeholder="reason (required to reject)" autocomplete="off">
+      <button class="btn reject" name="decision" value="REJECT">Reject</button>
+      <button class="btn snooze" name="decision" value="SNOOZE">Snooze 24h</button>
+    </form>
+    <div class="iid">{{ c.incident_id }}</div>
+  </article>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Decision log <small>human decisions → executor results</small></h2>
+  {% if not d.log %}<p class="empty">No decisions yet.</p>{% else %}
+  <table class="log">
+    <thead><tr><th>When</th><th>Resource</th><th>Decision</th><th>Action</th><th>Result</th><th>Saved</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for e in d.log[:50] %}
+    <tr>
+      <td class="mono">{{ e.decided_at.strftime('%H:%M:%S') if e.decided_at else '—' }}</td>
+      <td title="{{ e.incident_id }}">{{ e.resource_name }}</td>
+      <td><span class="dec dec-{{ e.decision|lower }}">{{ e.decision }}</span>{% if e.reason %} <small>{{ e.reason }}</small>{% endif %}</td>
+      <td class="mono">{{ e.action or '—' }}</td>
+      <td><span class="chip chip-{{ e.result|lower }}">{{ e.result }}</span></td>
+      <td class="mono">{% if e.usd_per_hour_saved %}${{ '%.2f'|format(e.usd_per_hour_saved) }}/h{% else %}—{% endif %}</td>
+      <td class="detail">{{ e.detail }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+<div class="updated">updated {{ now.strftime('%H:%M:%S') }}Z</div>
