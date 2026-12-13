@@ -13,9 +13,9 @@ records, a human clicks **Approve**, and the statement is stopped through the Co
 
 ![Burnwatch dashboard](docs/img/burnwatch-dashboard.jpg)
 
-Stream Lineage of the whole loop in Confluent Cloud (last hour):
+Stream Lineage of the whole loop in Confluent Cloud (last 4 hours; open the image for full size):
 
-![Stream Lineage](docs/img/stream-lineage.jpg)
+![Stream Lineage](docs/img/stream-lineage.png)
 
 ## Architecture
 
