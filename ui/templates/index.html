@@ -4,47 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CostGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/app.css">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="logo">◆</span> CostGuard
-      <span class="sub">real-time cloud-waste guard · Confluent Flink + Streaming Agents + Lightning Tables</span>
-    </div>
-    <div class="mode off" id="mode">checking executor… · operator <b>{{ decided_by }}</b></div>
+  <header class="top">
+    <div class="brand">CostGuard</div>
+    <div class="mode off" id="mode">Checking the executor… <span class="who">{{ decided_by }}</span></div>
   </header>
 
   <main>
-    <section class="kpis" id="kpis"></section>
-    <section class="grid2">
-      <div class="panel">
-        <h2>Burn by team <small>$/h, last 30 min</small></h2>
-        <div class="chart-wrap"><canvas id="burnChart"></canvas></div>
-      </div>
-      <div class="panel">
-        <h2>Demo controls <small>simulated teams</small></h2>
-        <div class="demo-buttons">
-          {% for s in scenarios %}
-          <button class="btn ghost" hx-post="/demo/{{ s }}" hx-target="#demo-result" hx-swap="innerHTML"
-                  hx-disabled-elt="this">Trigger {{ s }}</button>
-          {% endfor %}
-        </div>
-        <div id="demo-result" class="demo-result"></div>
-        <p class="hint">Dollar figures come from deterministic Flink math
-          (units × unit price; Flink statements priced at ${{ '%.4f'|format(cfu_price) }}/CFU-h).
-          The agent only judges and recommends — a human approves every action.</p>
-      </div>
+    <section class="summary" id="kpis"></section>
+
+    <section class="chart-block" aria-label="Spend per team over the last 30 minutes">
+      <div class="chart-wrap"><canvas id="burnChart"></canvas></div>
+      <p class="note">Spend per team, last 30 minutes. Dollars come from Flink math (units × unit price;
+        real Flink statements at ${{ '%.4f'|format(cfu_price) }} per CFU-hour). The agent only recommends;
+        a person approves every action.</p>
+    </section>
+
+    <section class="demo" aria-label="Demo scenarios">
+      <span class="demo-label">Simulate</span>
+      {% for s in scenarios %}
+      <button class="link" hx-post="/demo/{{ s }}" hx-target="#demo-result" hx-swap="innerHTML"
+              hx-disabled-elt="this">{{ s|replace('-', ' ') }}</button>
+      {% endfor %}
+      <span id="demo-result" class="demo-result"></span>
     </section>
 
     <section id="dashboard"
              hx-get="/partials/dashboard"
              hx-trigger="load, every 3s [shouldPoll()]"
              hx-swap="innerHTML">
-      <div class="banner warming">Connecting to Lightning Tables…</div>
+      <div class="banner">Connecting to Lightning Tables…</div>
     </section>
+
   </main>
 
 <script>
@@ -55,34 +53,36 @@
     return ![...document.querySelectorAll('#dashboard input[name=reason]')].some(i => i.value.trim());
   }
 
-  const PALETTE = ['#4f9cf9', '#f59e42', '#3ecf8e', '#e5484d', '#a78bfa', '#facc15', '#22d3ee', '#f472b6'];
-  const ctx = document.getElementById('burnChart');
-  const chart = new Chart(ctx, {
+  // Muted, distinguishable on white; ink-weight lines, no fills.
+  const PALETTE = ['#16181B', '#3B3FB6', '#0E7A4B', '#C62E2E', '#B07A10', '#2B7A9B', '#8A4FA8', '#7A7F76'];
+  Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = '#6B6F68';
+  const chart = new Chart(document.getElementById('burnChart'), {
     type: 'line',
     data: {labels: [], datasets: []},
     options: {
       animation: false, responsive: true, maintainAspectRatio: false,
       interaction: {mode: 'index', intersect: false},
-      elements: {point: {radius: 0}, line: {tension: 0.25, borderWidth: 1.5}},
+      elements: {point: {radius: 0, hoverRadius: 3}, line: {tension: 0.3, borderWidth: 1.5}},
       scales: {
-        x: {ticks: {color: '#8a94a6', maxTicksLimit: 8}, grid: {color: '#1f2633'}},
-        y: {stacked: true, beginAtZero: true, ticks: {color: '#8a94a6', callback: v => '$' + v}, grid: {color: '#1f2633'}}
+        x: {ticks: {maxTicksLimit: 6}, grid: {display: false}, border: {color: '#E2E4DF'}},
+        y: {beginAtZero: true, ticks: {maxTicksLimit: 4, callback: v => '$' + v}, grid: {color: '#EEF0EC'}, border: {display: false}}
       },
       plugins: {
-        legend: {labels: {color: '#c9d1e0', boxWidth: 10}},
-        tooltip: {callbacks: {label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}/h`}}
+        legend: {position: 'top', align: 'start', labels: {boxWidth: 8, boxHeight: 8, usePointStyle: true, pointStyle: 'circle', padding: 14}},
+        tooltip: {backgroundColor: '#16181B', padding: 10, callbacks: {label: c => ` ${c.dataset.label}: $${c.parsed.y.toFixed(2)}/h`}}
       }
     }
   });
   async function refreshChart() {
     try {
-      const r = await fetch('/api/burn');
-      const j = await r.json();
+      const j = await (await fetch('/api/burn')).json();
       chart.data.labels = j.labels;
       chart.data.datasets = j.datasets.map((d, i) => ({
-        ...d, fill: true,
+        ...d, fill: false,
         borderColor: PALETTE[i % PALETTE.length],
-        backgroundColor: PALETTE[i % PALETTE.length] + '33'
+        backgroundColor: PALETTE[i % PALETTE.length]
       }));
       chart.update();
     } catch (e) { /* next poll retries */ }

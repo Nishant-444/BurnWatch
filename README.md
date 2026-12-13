@@ -11,9 +11,11 @@ Cloud environment (Statements API + Metrics API) and a simulator for five teams.
 CostGuard catches real `coldchain-` statements on our account that are running but processing no
 records, a human clicks **Approve**, and the statement is stopped through the Confluent API.
 
-![CostGuard UI](docs/img/costguard-ui.png)
+![CostGuard dashboard](docs/img/costguard-dashboard.jpg)
 
-<!-- Stream Lineage screenshot: add docs/img/stream-lineage.png (Confluent console → Stream Lineage) -->
+Stream Lineage of the whole loop in Confluent Cloud (last hour):
+
+![Stream Lineage](docs/img/stream-lineage.jpg)
 
 ## Architecture
 
