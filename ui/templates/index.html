@@ -14,10 +14,7 @@
       <span class="logo">◆</span> CostGuard
       <span class="sub">real-time cloud-waste guard · Confluent Flink + Streaming Agents + Lightning Tables</span>
     </div>
-    <div class="mode {{ 'live' if execute_real else 'dry' }}">
-      {% if execute_real %}REAL ACTIONS ENABLED{% else %}real actions: dry run{% endif %}
-      · operator <b>{{ decided_by }}</b>
-    </div>
+    <div class="mode off" id="mode">checking executor… · operator <b>{{ decided_by }}</b></div>
   </header>
 
   <main>

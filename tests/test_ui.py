@@ -255,3 +255,22 @@ def test_api_burn_returns_team_series():
     assert len(data["labels"]) == 1
     series = {d["label"]: d["data"] for d in data["datasets"]}
     assert series == {"growth": [3.0], "payments": [1.0]}
+
+
+# ---- review fix 2: the mode badge reflects the executor, not the UI's own .env ----
+
+def make_client_with_mode(mode):
+    settings = Settings(_env_file=None, **REQUIRED)  # execute_real_actions False here
+    deps = Deps(settings=settings, lightning=FakeLightning(), decisions=lambda: FakeProducer(),
+                commands=lambda: FakeProducer(), now=lambda: NOW, executor_mode=lambda: mode)
+    return TestClient(create_app(deps))
+
+
+def test_mode_badge_shows_executor_real_even_when_ui_env_is_dry():
+    r = make_client_with_mode("REAL").get("/partials/dashboard")
+    assert "REAL ACTIONS ENABLED" in r.text and 'id="mode"' in r.text
+
+
+def test_mode_badge_dry_and_offline():
+    assert "real actions: dry run" in make_client_with_mode("DRY_RUN").get("/partials/dashboard").text
+    assert "executor not running" in make_client_with_mode("OFFLINE").get("/partials/dashboard").text

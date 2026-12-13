@@ -8,8 +8,8 @@ catches waste within minutes, has a **Streaming Agent** decide whether it is rea
 and lets a **human approve the fix** from a live UI. Each approval stops the waste and adds to a
 live "saved" counter. Usage comes from two sources: the *real* Flink statements in our own Confluent
 Cloud environment (Statements API + Metrics API) and a simulator for five teams. In the demo,
-CostGuard catches real `coldchain-` statements that had been idling on our account for days, a human
-clicks **Approve**, and the statement is stopped through the Confluent API.
+CostGuard catches real `coldchain-` statements on our account that are running but processing no
+records, a human clicks **Approve**, and the statement is stopped through the Confluent API.
 
 ![CostGuard UI](docs/img/costguard-ui.png)
 
@@ -121,8 +121,10 @@ Nothing is stopped without a human, and real resources need three more gates:
 
 1. **Human approval.** The agent only recommends. Only an APPROVE event in `costguard_decisions`
    (a button in the UI) makes the executor act.
-2. **Allowlist.** A REAL resource is actionable only if its name starts with one of
-   `ALLOWLIST_PREFIXES` (default `coldchain-`). Anything else → `BLOCKED`, no API call.
+2. **Allowlist.** A REAL resource is actionable only if its name starts with one of the
+   *executor's own* `ALLOWLIST_PREFIXES` (default `coldchain-`) **and** the owner registry marks it
+   `action_allowlisted`. Anything else → `BLOCKED`, no API call. If the registry cannot be read, the
+   result is `BLOCKED` with that reason; nothing is ever acted on by guesswork.
    CostGuard never tracks its own statements (`costguard-`) or SQL-workspace ones (`workspace-`).
 3. **Dry run by default.** With `EXECUTE_REAL_ACTIONS=false` (the default), an approved REAL stop is
    recorded as `DRY_RUN` ("dry run: would stop …") and no API call is made.
@@ -131,6 +133,12 @@ Nothing is stopped without a human, and real resources need three more gates:
 5. **At most once.** The executor acts at most once per incident (duplicate decisions or a
    double-clicked Approve are ignored, also across restarts). The UI also drops a repeat decision for
    the same incident within 2 minutes.
+
+6. **Visible mode.** The UI header shows the mode the executor is actually running in (it writes a
+   heartbeat file, `.costguard/executor_status.json`): red **REAL ACTIONS ENABLED**, "real actions:
+   dry run", or "executor not running".
+7. **No silent loss.** If the executor cannot read an approved incident from Lightning Tables (after
+   retrying ~30s), it records a `FAILED` action saying so instead of dropping the approval.
 
 REJECT and SNOOZE suppress the resource for 24h (Flink 06 → 03), so the same alert does not return.
 
@@ -197,7 +205,8 @@ Tables available.
    the resource is suppressed for 24h.
 5. **The real thing.** A **REAL** card: a `coldchain-` Flink statement on our own account, idle with
    0 records, **WASTE → STOP_STATEMENT**. Close the executor window, run
-   `.\scripts\run_all.ps1 -Only executor -ExecuteReal`, and click **Approve**: the action is
+   `.\scripts\run_all.ps1 -Only executor -ExecuteReal` (the header turns red: **REAL ACTIONS
+   ENABLED**), and click **Approve**: the action is
    **DONE** and the statement shows as stopped in the Confluent console; its burn drops to $0 on the
    collector's next cycle.
 
@@ -230,6 +239,10 @@ docs/superpowers/     design spec and implementation plan
 - **REAL metrics window**: the collector sums the last 5 minutes of records each cycle, so REAL
   record totals are inflated, but zero stays zero, which is what IDLE needs. If the Metrics API fails,
   that cycle's REAL usage is skipped rather than reported as 0.
+- **REAL idle threshold is demo-tuned**: a real statement is IDLE after 3 collector samples (~3 min)
+  with 0 records, not the 60 minutes a production setup would use, and the evidence states the
+  5-minute window, not how long the statement has really been idle. A quiet-but-legitimate statement
+  can therefore get a WASTE card; the human approval and the allowlist are what stop a wrong stop.
 - **Real actions**: only stopping a Flink statement. SCALE_DOWN is simulated only.
 - **MCP**: working. The agent queries `costguard_decisions` over the Real-Time Context Engine MCP
   server with Basic auth (Global API key).

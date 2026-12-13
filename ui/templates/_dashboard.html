@@ -4,6 +4,12 @@
 {% endif %}
 {% if flash %}<div class="flash {{ flash_kind }}">{{ flash }}</div>{% endif %}
 
+{# the executor's mode, from its heartbeat (run_all.ps1 -ExecuteReal affects the executor only) #}
+<div class="mode {{ {'REAL': 'live', 'DRY_RUN': 'dry'}.get(executor_mode, 'off') }}" id="mode" hx-swap-oob="true">
+  {% if executor_mode == 'REAL' %}REAL ACTIONS ENABLED{% elif executor_mode == 'DRY_RUN' %}real actions: dry run{% else %}executor not running{% endif %}
+  · operator <b>{{ decided_by }}</b>
+</div>
+
 <section class="kpis" id="kpis" hx-swap-oob="true">
   <div class="kpi">
     <div class="label">Live burn</div>

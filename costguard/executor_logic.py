@@ -1,9 +1,11 @@
 """Turn an approved human decision into an action plan — the safety gate of CostGuard.
 
 A real resource is touched only when ALL hold: decision APPROVE, incident source REAL, the
-registry marks the resource action_allowlisted (exactly True), real actions are enabled, and the
-action is STOP_STATEMENT. Everything else is SIM, a no-op, a dry run or BLOCKED.
+registry marks the resource action_allowlisted (exactly True), its name starts with one of the
+executor's OWN allowlist prefixes (a stale or forged registry flag is not enough), real actions are
+enabled, and the action is STOP_STATEMENT. Everything else is SIM, a no-op, a dry run or BLOCKED.
 """
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
@@ -21,7 +23,8 @@ class ActionPlan:
     detail: str
 
 
-def plan_action(decision: dict, incident: dict, resource: dict | None, execute_real: bool) -> ActionPlan:
+def plan_action(decision: dict, incident: dict, resource: dict | None, execute_real: bool, *,
+                allowlist_prefixes: Sequence[str]) -> ActionPlan:
     action = incident.get("recommended_action") or "NONE"
     name = incident.get("resource_name") or incident.get("resource_id") or "?"
     if decision.get("decision") != "APPROVE":
@@ -42,6 +45,10 @@ def plan_action(decision: dict, incident: dict, resource: dict | None, execute_r
         return ActionPlan("NONE", action, "BLOCKED", 0.0, f"unknown source {incident.get('source')!r}")
     if not resource or resource.get("action_allowlisted") is not True:
         return ActionPlan("NONE", action, "BLOCKED", 0.0, f"{name} is not on the action allowlist")
+    stmt = incident.get("resource_name") or ""
+    if not any(p and stmt.startswith(p) for p in allowlist_prefixes):
+        return ActionPlan("NONE", action, "BLOCKED", 0.0,
+                          f"{name} does not match the executor's allowlist {list(allowlist_prefixes)}")
     if action == "SCALE_DOWN":
         return ActionPlan("NONE", action, "BLOCKED", 0.0, "scale-down is not supported for real resources")
     if not execute_real:

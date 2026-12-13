@@ -44,6 +44,8 @@ class Deps:
     decisions: Callable[[], object]  # lazy producer factories (connecting to Kafka is slow)
     commands: Callable[[], object]
     now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)
+    # the executor's real-actions mode from its heartbeat file: REAL | DRY_RUN | OFFLINE
+    executor_mode: Callable[[], str] = lambda: "OFFLINE"
 
 
 @dataclass
@@ -57,6 +59,7 @@ class UiState:
 
 def _real_deps() -> Deps:
     from costguard.config import get_settings
+    from costguard.executor_status import STATUS_PATH, read_mode
     from costguard.kafka_io import AvroProducer
     from costguard.lightning import LightningClient
 
@@ -73,7 +76,8 @@ def _real_deps() -> Deps:
         return get
 
     return Deps(settings=s, lightning=LightningClient(s),
-                decisions=producer("costguard_decisions"), commands=producer("costguard_sim_commands"))
+                decisions=producer("costguard_decisions"), commands=producer("costguard_sim_commands"),
+                executor_mode=lambda: read_mode(STATUS_PATH, datetime.now(timezone.utc)))
 
 
 def _make_command(scenario: str, now: datetime) -> dict:
@@ -143,7 +147,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         return templates.TemplateResponse(request, "_dashboard.html", {
             "d": dash, "now": now, "error": error, "flash": flash, "flash_kind": flash_kind,
             "cfu_price": dep.settings.cfu_price_usd_per_hour,
-            "execute_real": dep.settings.execute_real_actions,
+            "executor_mode": dep.executor_mode(), "decided_by": dep.settings.decided_by,
         })
 
     @app.get("/", response_class=HTMLResponse)
@@ -151,7 +155,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         s = d().settings
         return templates.TemplateResponse(request, "index.html", {
             "scenarios": sorted(SCENARIOS), "cfu_price": s.cfu_price_usd_per_hour,
-            "execute_real": s.execute_real_actions, "decided_by": s.decided_by,
+            "decided_by": s.decided_by,
         })
 
     @app.get("/partials/dashboard", response_class=HTMLResponse)

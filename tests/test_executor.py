@@ -24,73 +24,80 @@ def resource(allow=True, rid="r1", name="res-1"):
 
 # ---- plan_action: one test per rule ----
 
+PREFIXES = ("coldchain-", "res-")
+
+
+def plan(*args, allowlist_prefixes=PREFIXES, **kwargs):
+    return plan_action(*args, allowlist_prefixes=allowlist_prefixes, **kwargs)
+
+
 @pytest.mark.parametrize("d", ["REJECT", "SNOOZE"])
 def test_non_approve_skipped(d):
-    p = plan_action(decision(d), incident(), resource(), execute_real=True)
+    p = plan(decision(d), incident(), resource(), execute_real=True)
     assert (p.kind, p.result, p.usd_per_hour_saved) == ("NONE", "SKIPPED", 0.0)
 
 
 @pytest.mark.parametrize("src", ["SIM", "REAL"])
 @pytest.mark.parametrize("act", ["NONE", "NOTIFY_OWNER"])
 def test_none_or_notify_is_done_owner_notified(src, act):
-    p = plan_action(decision(), incident(source=src, action=act), resource(allow=False), execute_real=True)
+    p = plan(decision(), incident(source=src, action=act), resource(allow=False), execute_real=True)
     assert (p.kind, p.result, p.usd_per_hour_saved, p.detail) == ("NONE", "DONE", 0.0, "owner notified")
     assert p.action == act
 
 
 def test_sim_stop_saves_cost_per_hour():
-    p = plan_action(decision(), incident(cost=3.0), resource(), execute_real=False)
+    p = plan(decision(), incident(cost=3.0), resource(), execute_real=False)
     assert (p.kind, p.action, p.result) == ("SIM", "STOP_STATEMENT", "DONE")
     assert p.usd_per_hour_saved == pytest.approx(3.0)
 
 
 def test_sim_scale_down_saves_risk_delta_per_hour():
-    p = plan_action(decision(), incident(action="SCALE_DOWN", cost=6.0, risk=96.0), resource(), execute_real=False)
+    p = plan(decision(), incident(action="SCALE_DOWN", cost=6.0, risk=96.0), resource(), execute_real=False)
     assert (p.kind, p.action, p.result) == ("SIM", "SCALE_DOWN", "DONE")
     assert p.usd_per_hour_saved == pytest.approx(4.0)
 
 
 def test_sim_ignores_allowlist_and_missing_resource():
-    p = plan_action(decision(), incident(), None, execute_real=False)
+    p = plan(decision(), incident(), None, execute_real=False)
     assert (p.kind, p.result) == ("SIM", "DONE")
 
 
 def test_not_allowlisted_blocks():
     for execute_real in (False, True):
-        p = plan_action(decision(), incident(source="REAL"), resource(allow=False), execute_real=execute_real)
+        p = plan(decision(), incident(source="REAL"), resource(allow=False), execute_real=execute_real)
         assert (p.kind, p.result, p.usd_per_hour_saved) == ("NONE", "BLOCKED", 0.0)
 
 
 def test_real_missing_resource_blocks():
-    p = plan_action(decision(), incident(source="REAL"), None, execute_real=True)
+    p = plan(decision(), incident(source="REAL"), None, execute_real=True)
     assert (p.kind, p.result) == ("NONE", "BLOCKED")
 
 
 def test_real_disabled_is_dry_run():
-    p = plan_action(decision(), incident(source="REAL", name="coldchain-x"), resource(name="coldchain-x"), execute_real=False)
+    p = plan(decision(), incident(source="REAL", name="coldchain-x"), resource(name="coldchain-x"), execute_real=False)
     assert (p.kind, p.result, p.usd_per_hour_saved) == ("NONE", "DRY_RUN", 0.0)
     assert p.detail == "dry run: would stop coldchain-x"
 
 
 def test_real_enabled_stop_is_stop_real():
-    p = plan_action(decision(), incident(source="REAL", cost=0.21), resource(), execute_real=True)
+    p = plan(decision(), incident(source="REAL", cost=0.21), resource(), execute_real=True)
     assert (p.kind, p.action, p.result) == ("STOP_REAL", "STOP_STATEMENT", "DONE")
     assert p.usd_per_hour_saved == pytest.approx(0.21)
 
 
 @pytest.mark.parametrize("execute_real", [False, True])
 def test_real_scale_down_blocked(execute_real):
-    p = plan_action(decision(), incident(source="REAL", action="SCALE_DOWN"), resource(), execute_real=execute_real)
+    p = plan(decision(), incident(source="REAL", action="SCALE_DOWN"), resource(), execute_real=execute_real)
     assert (p.kind, p.result) == ("NONE", "BLOCKED")
 
 
 def test_unknown_action_blocked():
-    p = plan_action(decision(), incident(action="DELETE_CLUSTER"), resource(), execute_real=True)
+    p = plan(decision(), incident(action="DELETE_CLUSTER"), resource(), execute_real=True)
     assert (p.kind, p.result) == ("NONE", "BLOCKED")
 
 
 def test_allowlisted_must_be_true_not_truthy():
-    p = plan_action(decision(), incident(source="REAL"), resource(allow="false"), execute_real=True)
+    p = plan(decision(), incident(source="REAL"), resource(allow="false"), execute_real=True)
     assert p.result == "BLOCKED"
 
 
@@ -147,7 +154,8 @@ class FakeFlink:
 
 def make_exec(inc, res, execute_real=True, actions=(), flink=None):
     ex = Executor(FakeLightning([inc], [res], actions), FakeProducer(), flink or FakeFlink(),
-                  execute_real=execute_real, now=lambda: NOW, lookup_wait_s=0)
+                  execute_real=execute_real, allowlist_prefixes=PREFIXES, now=lambda: NOW,
+                  lookup_wait_s=0, sleep=lambda s: None)
     ex.seed()
     return ex
 
@@ -193,6 +201,91 @@ def test_executor_reject_publishes_nothing_and_allows_later_approve():
     assert ex.handle(decision()).result == "DONE"
 
 
-def test_executor_unknown_incident_returns_none():
+def test_executor_unknown_incident_publishes_failed_once():
+    # an approval must never vanish silently: the log shows FAILED, nothing is acted on
     ex = make_exec(incident(iid="other"), resource())
-    assert ex.handle(decision()) is None and ex.producer.sent == []
+    plan = ex.handle(decision())
+    assert (plan.kind, plan.result) == ("NONE", "FAILED") and "not found" in plan.detail
+    assert len(ex.producer.sent) == 1 and ex.producer.sent[0][1]["result"] == "FAILED"
+    assert ex.handle(decision()) is None and len(ex.producer.sent) == 1
+
+
+# ---- review fix 1: the executor enforces its own allowlist, not only the registry flag ----
+
+def test_real_flag_true_but_name_off_prefix_blocks():
+    p = plan(decision(), incident(source="REAL", name="pit-x"), resource(name="pit-x"),
+             execute_real=True, allowlist_prefixes=("coldchain-",))
+    assert (p.kind, p.result) == ("NONE", "BLOCKED") and "pit-x" in p.detail
+
+
+def test_real_empty_prefixes_blocks():
+    p = plan(decision(), incident(source="REAL", name="coldchain-x"), resource(name="coldchain-x"),
+             execute_real=True, allowlist_prefixes=())
+    assert p.result == "BLOCKED"
+
+
+def test_executor_off_prefix_never_calls_api():
+    ex = Executor(FakeLightning([incident(source="REAL", name="pit-x")], [resource(name="pit-x")]),
+                  FakeProducer(), FakeFlink(), execute_real=True, allowlist_prefixes=["coldchain-"],
+                  now=lambda: NOW, lookup_wait_s=0, sleep=lambda s: None)
+    assert ex.handle(decision()).result == "BLOCKED" and ex.flink.stopped == []
+
+
+# ---- review fix 3: transient Lightning trouble is retried, never mislabelled ----
+
+class FlakyLightning(FakeLightning):
+    """First `fails[table]` queries of a table return not-ready (or raise, if raise_=True)."""
+    def __init__(self, *a, fails=None, raise_=False, **k):
+        super().__init__(*a, **k)
+        self.fails, self.raise_ = dict(fails or {}), raise_
+
+    def query(self, sql, max_rows=500):
+        table = next(t for t in self.tables if f"FROM {t}" in sql)
+        if self.fails.get(table, 0) > 0:
+            self.fails[table] -= 1
+            self.queries.append(sql)
+            if self.raise_:
+                raise RuntimeError("429 Too Many Requests")
+            return QueryResult([], ready=False)
+        return super().query(sql, max_rows)
+
+
+def flaky_exec(fails, raise_=False, wait=5.0, execute_real=False):
+    clock = {"t": 0.0}
+    lt = FlakyLightning([incident(source="REAL", name="coldchain-x")], [resource(name="coldchain-x")],
+                        fails=fails, raise_=raise_)
+    ex = Executor(lt, FakeProducer(), FakeFlink(), execute_real=execute_real,
+                  allowlist_prefixes=["coldchain-"], now=lambda: NOW, lookup_wait_s=wait,
+                  sleep=lambda s: clock.__setitem__("t", clock["t"] + s),
+                  monotonic=lambda: clock["t"])
+    return ex
+
+
+def test_resource_lookup_retries_until_ready():
+    ex = flaky_exec({"costguard_resources": 2})
+    assert ex.handle(decision()).result == "DRY_RUN"
+
+
+def test_lookup_exception_is_retried():
+    ex = flaky_exec({"costguard_incidents": 1, "costguard_resources": 1}, raise_=True)
+    assert ex.handle(decision()).result == "DRY_RUN"
+
+
+def test_resource_unavailable_blocks_with_honest_detail():
+    ex = flaky_exec({"costguard_resources": 10_000}, execute_real=True)
+    plan = ex.handle(decision())
+    assert plan.result == "BLOCKED" and "allowlist" not in plan.detail
+    assert "could not read" in plan.detail and ex.flink.stopped == []
+
+
+def test_incident_unavailable_publishes_failed_not_silence():
+    ex = flaky_exec({"costguard_incidents": 10_000}, raise_=True)
+    plan = ex.handle(decision())
+    assert plan.result == "FAILED" and "could not read" in plan.detail
+    assert len(ex.producer.sent) == 1
+
+
+def test_sim_incident_skips_resource_lookup():
+    ex = make_exec(incident(source="SIM"), resource())
+    ex.handle(decision())
+    assert not any("costguard_resources" in q for q in ex.lightning.queries)

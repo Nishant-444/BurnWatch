@@ -14,6 +14,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 16px 20px 40px; }
 .brand .logo { color: var(--green); }
 .brand .sub { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 10px; }
 .mode { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.mode.off { color: var(--muted); border-style: dashed; }
 .mode.live { color: #fff; background: var(--red); border-color: var(--red); font-weight: 700; }
 
 .banner { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; }
