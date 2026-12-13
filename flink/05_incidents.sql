@@ -12,7 +12,8 @@ WITH judged AS (
     REGEXP_EXTRACT(r.response, '(?s)\{.*\}', 0) AS reply_json
   FROM costguard_anomalies a,
   LATERAL TABLE(AI_RUN_AGENT('costguard_agent',
-    CONCAT('kind=', a.kind, '; resource=', COALESCE(a.resource_name, a.resource_id),
+    CONCAT('kind=', a.kind, '; resource_id=', COALESCE(a.resource_id, 'unknown'),
+           '; resource=', COALESCE(a.resource_name, a.resource_id),
            ' (', COALESCE(a.resource_type, 'unknown'), ', source ', COALESCE(a.source, 'unknown'), ')',
            '; owner=', COALESCE(a.owner, 'unknown'), ' team=', COALESCE(a.team, 'unknown'),
            ' env=', COALESCE(a.env, 'unknown'),

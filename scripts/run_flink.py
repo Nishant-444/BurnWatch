@@ -9,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from costguard.config import get_settings  # noqa: E402
+from costguard.config import Settings, get_settings  # noqa: E402
 from costguard.confluent_api import FlinkApi  # noqa: E402
-from costguard.sqlfiles import split_sql  # noqa: E402
+from costguard.sqlfiles import render_sql, split_sql  # noqa: E402
 
 PROPERTIES = {"sql.tables.scan.idle-timeout": "30 s"}
 
@@ -19,6 +19,11 @@ PROPERTIES = {"sql.tables.scan.idle-timeout": "30 s"}
 def _statement_name(prefix: str, n: int) -> str:
     # Flink statement names: lowercase alphanumerics and hyphens only.
     return re.sub(r"[^a-z0-9-]+", "-", f"{prefix}-{n}".lower())
+
+
+def placeholder_values(settings: Settings) -> dict[str, str]:
+    """${NAME} values for .sql files: every setting, upper-cased like its env var."""
+    return {k.upper(): str(v) for k, v in settings.model_dump().items()}
 
 
 def plan_statements(text: str, prefix: str) -> list[tuple[str, str, set[str]]]:
@@ -35,8 +40,10 @@ def main() -> int:
     ap.add_argument("--prefix")
     args = ap.parse_args()
     prefix = args.prefix or f"costguard-{args.sql_file.stem}"
-    api = FlinkApi(get_settings())
-    for name, sql, phases in plan_statements(args.sql_file.read_text(encoding="utf-8"), prefix):
+    settings = get_settings()
+    api = FlinkApi(settings)
+    text = render_sql(args.sql_file.read_text(encoding="utf-8"), placeholder_values(settings))
+    for name, sql, phases in plan_statements(text, prefix):
         api.submit_statement(name, sql, PROPERTIES)
         st = api.wait_until(name, phases)
         print(f"{name}: {st['status']['phase']}", flush=True)

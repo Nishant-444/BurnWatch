@@ -15,6 +15,21 @@ Real-time cloud-waste guard on Confluent Cloud (full README in progress — see 
   ("GROUP BY and aggregation functions are not supported."). The UI aggregates in Python.
 - A table that is still being set up returns 404 → `ready=False` ("warming up"); 429 is retried once.
 
+## Streaming Agent reads Lightning Tables over MCP
+
+- `flink/07_mcp_tool.sql` creates `costguard_rtce_mcp` (`'type'='mcp_server'`, the Real-Time Context
+  Engine endpoint `https://mcp.us-east-1.aws.confluent.cloud/mcp/v1/context-engine/organizations/<org>/environments/<env>/kafka-clusters/<lkc>`,
+  `STREAMABLE_HTTP`, Basic auth = the Lightning Global API key as `username`/`password`) and
+  `costguard_context_tool` (`'type'='mcp'`, `allowed_tools` `getMetadata,queryData`).
+- The file holds `${LIGHTNING_API_KEY}`-style placeholders; `scripts/run_flink.py` fills them from
+  `.env` at submit time (any setting, upper-cased). Confluent stores the statement with the
+  credentials redacted (`'******'`).
+- Run order: `07_mcp_tool.sql` **before** `04_agent.sql` (the agent is `USING TOOLS costguard_context_tool`).
+- Before judging, the agent calls `queryData` on `costguard_decisions` for the anomaly's
+  `resource_id` and weighs past human decisions (e.g. a REJECT "planned batch" → EXPECTED). Its
+  reply carries a `history` field, kept in `costguard_incidents.raw_response`. If the tool fails,
+  it decides from the evidence alone.
+
 ## Decision UI
 
 `.venv\Scripts\uvicorn ui.app:app --port 8080` → http://localhost:8080 (local, unauthenticated).

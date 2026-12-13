@@ -12,3 +12,22 @@ def test_split_keeps_last_statement_without_semicolon():
 
 def test_split_handles_escaped_quote_in_string():
     assert split_sql("SELECT 'it''s; fine';") == ["SELECT 'it''s; fine'"]
+
+
+def test_render_substitutes_placeholders_and_escapes_quotes():
+    from costguard.sqlfiles import render_sql
+    text = "WITH ('username' = '${LIGHTNING_API_KEY}', 'password' = '${LIGHTNING_API_SECRET}')"
+    out = render_sql(text, {"LIGHTNING_API_KEY": "K1", "LIGHTNING_API_SECRET": "a'b"})
+    assert out == "WITH ('username' = 'K1', 'password' = 'a''b')"
+
+
+def test_render_unknown_placeholder_raises():
+    import pytest
+    from costguard.sqlfiles import render_sql
+    with pytest.raises(KeyError, match="NOPE"):
+        render_sql("SELECT '${NOPE}'", {})
+
+
+def test_render_leaves_text_without_placeholders_untouched():
+    from costguard.sqlfiles import render_sql
+    assert render_sql("SELECT '$x', '{y}'", {}) == "SELECT '$x', '{y}'"

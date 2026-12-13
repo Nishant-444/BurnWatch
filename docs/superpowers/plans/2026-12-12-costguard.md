@@ -382,9 +382,9 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
 
 **Files:** Create `flink/07_mcp_tool.sql`; modify `flink/04_agent.sql` (agent `USING TOOLS costguard_context_tool`, prompt: "before deciding, call queryData on costguard_decisions for this resource_id to check past human decisions").
 
-- [ ] **Step 1:** `CREATE CONNECTION costguard_rtce_mcp WITH ('type'='mcp_server','endpoint'='https://mcp.us-east-1.aws.confluent.cloud/mcp/v1/context-engine/organizations/<org>/environments/env-0mxq86/kafka-clusters/lkc-v79zovn','transport-type'='STREAMABLE_HTTP', <auth option per CREATE CONNECTION docs>)`; `CREATE TOOL costguard_context_tool USING CONNECTION costguard_rtce_mcp WITH ('type'='mcp','allowed_tools'='getMetadata,queryData')`.
-- [ ] **Step 2:** Re-create agent; trigger a scenario; `AI_RUN_AGENT(..., MAP['debug','true'])` shows a tool call. If auth cannot be passed within the timebox, revert and note "context joined in Flink" in README.
-- [ ] **Step 3:** Commit `feat: agent reads lightning tables via mcp` (only if working).
+- [x] **Step 1:** `CREATE CONNECTION costguard_rtce_mcp WITH ('type'='mcp_server','endpoint'='https://mcp.us-east-1.aws.confluent.cloud/mcp/v1/context-engine/organizations/<org>/environments/env-0mxq86/kafka-clusters/lkc-v79zovn','transport-type'='STREAMABLE_HTTP', <auth option per CREATE CONNECTION docs>)`; `CREATE TOOL costguard_context_tool USING CONNECTION costguard_rtce_mcp WITH ('type'='mcp','allowed_tools'='getMetadata,queryData')`.
+- [x] **Step 2:** Re-create agent; trigger a scenario; `AI_RUN_AGENT(..., MAP['debug','true'])` shows a tool call. If auth cannot be passed within the timebox, revert and note "context joined in Flink" in README.
+- [x] **Step 3:** Commit `feat: agent reads lightning tables via mcp` (only if working).
 
 ### Task 12: README, run script, demo, submission
 

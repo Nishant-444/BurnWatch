@@ -1,4 +1,22 @@
-"""Split a .sql file into individual statements."""
+"""Split a .sql file into individual statements; fill ${NAME} placeholders."""
+import re
+
+_PLACEHOLDER = re.compile(r"\$\{([A-Z0-9_]+)\}")
+
+
+def render_sql(text: str, values: dict[str, str]) -> str:
+    """Replace ${NAME} with values[NAME], escaped for a single-quoted SQL literal.
+
+    Keeps secrets (e.g. the Lightning API key) out of the committed .sql files.
+    An unknown NAME raises KeyError so a typo never submits a literal placeholder.
+    """
+    def sub(m: re.Match) -> str:
+        name = m.group(1)
+        if name not in values:
+            raise KeyError(f"no value for SQL placeholder ${{{name}}}")
+        return str(values[name]).replace("'", "''")
+
+    return _PLACEHOLDER.sub(sub, text)
 
 
 def split_sql(text: str) -> list[str]:
