@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-STATUS_PATH = Path(__file__).resolve().parent.parent / ".costguard" / "executor_status.json"
+STATUS_PATH = Path(__file__).resolve().parent.parent / ".burnwatch" / "executor_status.json"
 HEARTBEAT_S = 10
 STALE_AFTER_S = 45
 

@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from costguard.config import Settings
-from costguard.confluent_api import FlinkApi
+from burnwatch.config import Settings
+from burnwatch.confluent_api import FlinkApi
 from tests.conftest import REQUIRED
 
 

@@ -1,4 +1,4 @@
-"""Enable Lightning Tables (RTCE topics) on CostGuard's queryable topics and wait until ACTIVE.
+"""Enable Lightning Tables (RTCE topics) on Burnwatch's queryable topics and wait until ACTIVE.
 
 Usage: python scripts/enable_lightning.py [--timeout 900]
 """
@@ -11,17 +11,17 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from costguard.config import Settings, get_settings  # noqa: E402
+from burnwatch.config import Settings, get_settings  # noqa: E402
 
 API = "https://api.confluent.cloud/rtce/v1/rtce-topics"
 
 LT_TOPICS = {
-    "costguard_resources": "CostGuard resource catalog: owner, team, env, expected pattern, allowlist flag per resource.",
-    "costguard_resource_state": "CostGuard live cost state per resource: cost per hour, baseline, spend ratio, recent throughput.",
-    "costguard_incidents": "CostGuard incidents: cost anomalies with the streaming agent's verdict, recommended action and rationale.",
-    "costguard_decisions": "CostGuard human decisions (APPROVE, REJECT, SNOOZE) on incidents.",
-    "costguard_actions": "CostGuard executed actions and their results, with dollars per hour saved.",
-    "costguard_suppressions": "CostGuard suppressed resources (rejected or snoozed) and when the suppression ends.",
+    "costguard_resources": "Burnwatch resource catalog: owner, team, env, expected pattern, allowlist flag per resource.",
+    "costguard_resource_state": "Burnwatch live cost state per resource: cost per hour, baseline, spend ratio, recent throughput.",
+    "costguard_incidents": "Burnwatch incidents: cost anomalies with the streaming agent's verdict, recommended action and rationale.",
+    "costguard_decisions": "Burnwatch human decisions (APPROVE, REJECT, SNOOZE) on incidents.",
+    "costguard_actions": "Burnwatch executed actions and their results, with dollars per hour saved.",
+    "costguard_suppressions": "Burnwatch suppressed resources (rejected or snoozed) and when the suppression ends.",
 }
 
 

@@ -2,7 +2,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 
-from costguard.executor_status import read_mode, write_status
+from burnwatch.executor_status import read_mode, write_status
 
 NOW = datetime(2026, 12, 13, 5, 0, tzinfo=timezone.utc)
 

@@ -3,7 +3,7 @@ import math
 import random
 from datetime import datetime, timezone
 
-from costguard.sim.catalog import SCENARIOS, SimResource
+from burnwatch.sim.catalog import SCENARIOS, SimResource
 
 DIURNAL_AMPLITUDE = 0.3  # traffic swings +-30% over the day (peak 15:00 UTC, trough 03:00 UTC)
 NOISE = 0.10  # +-10% per-sample noise on records

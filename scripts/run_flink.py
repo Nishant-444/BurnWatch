@@ -9,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from costguard.config import Settings, get_settings  # noqa: E402
-from costguard.confluent_api import FlinkApi  # noqa: E402
-from costguard.sqlfiles import render_sql, split_sql  # noqa: E402
+from burnwatch.config import Settings, get_settings  # noqa: E402
+from burnwatch.confluent_api import FlinkApi  # noqa: E402
+from burnwatch.sqlfiles import render_sql, split_sql  # noqa: E402
 
 PROPERTIES = {"sql.tables.scan.idle-timeout": "30 s"}
 

@@ -3,8 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from costguard.sim.catalog import SCENARIOS, SimResource, build_catalog
-from costguard.sim.engine import SimEngine
+from burnwatch.sim.catalog import SCENARIOS, SimResource, build_catalog
+from burnwatch.sim.engine import SimEngine
 
 NOW = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)
 TEAMS = {"payments", "search", "ml-platform", "data-eng", "growth"}

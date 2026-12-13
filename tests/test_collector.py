@@ -4,14 +4,14 @@ from datetime import datetime, timezone
 import httpx
 import pytest
 
-from costguard.collector_logic import (
+from burnwatch.collector_logic import (
     should_track,
     statement_to_resource,
     statement_to_usage,
     stopped_usage,
 )
-from costguard.config import Settings
-from costguard.confluent_api import MetricsApi
+from burnwatch.config import Settings
+from burnwatch.confluent_api import MetricsApi
 from tests.conftest import REQUIRED
 
 NOW = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)

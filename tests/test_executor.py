@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from costguard.executor_logic import ActionPlan, action_record, plan_action, sql_quote
-from costguard.lightning import QueryResult
+from burnwatch.executor_logic import ActionPlan, action_record, plan_action, sql_quote
+from burnwatch.lightning import QueryResult
 from executor import Executor
 
 NOW = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)

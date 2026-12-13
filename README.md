@@ -1,17 +1,17 @@
-# CostGuard
+# Burnwatch
 
 **A real-time cloud-waste guard on Confluent Cloud, with human-approved fixes.**
 
 Cloud bills show up a month (or at best a day) late. A forgotten job, an idle cluster or a runaway
-autoscale burns money the whole time until someone notices. CostGuard watches usage as it streams,
+autoscale burns money the whole time until someone notices. Burnwatch watches usage as it streams,
 catches waste within minutes, has a **Streaming Agent** decide whether it is real waste and what to do,
 and lets a **human approve the fix** from a live UI. Each approval stops the waste and adds to a
 live "saved" counter. Usage comes from two sources: the *real* Flink statements in our own Confluent
 Cloud environment (Statements API + Metrics API) and a simulator for five teams. In the demo,
-CostGuard catches real `coldchain-` statements on our account that are running but processing no
+Burnwatch catches real `coldchain-` statements on our account that are running but processing no
 records, a human clicks **Approve**, and the statement is stopped through the Confluent API.
 
-![CostGuard dashboard](docs/img/costguard-dashboard.jpg)
+![Burnwatch dashboard](docs/img/burnwatch-dashboard.jpg)
 
 Stream Lineage of the whole loop in Confluent Cloud (last hour):
 
@@ -103,7 +103,7 @@ Avro key/value schemas in Schema Registry. Exported schemas: [`schemas/`](schema
 - Six topics are Lightning Tables (`scripts/enable_lightning.py`): resources, resource_state,
   incidents, decisions, actions, suppressions.
 - **The UI reads only Lightning Tables**, through the query API
-  (`POST https://sql.<region>.<cloud>.confluent.cloud/query/v1`, `costguard/lightning.py`), polled
+  (`POST https://sql.<region>.<cloud>.confluent.cloud/query/v1`, `burnwatch/lightning.py`), polled
   every 3s. Keys stay server-side.
 - **The executor** looks up the incident and the resource's allowlist flag in Lightning Tables before
   it acts, and seeds its "already acted" set from `costguard_actions` on start.
@@ -127,7 +127,7 @@ Nothing is stopped without a human, and real resources need three more gates:
    *executor's own* `ALLOWLIST_PREFIXES` (default `coldchain-`) **and** the owner registry marks it
    `action_allowlisted`. Anything else → `BLOCKED`, no API call. If the registry cannot be read, the
    result is `BLOCKED` with that reason; nothing is ever acted on by guesswork.
-   CostGuard never tracks its own statements (`costguard-`) or SQL-workspace ones (`workspace-`).
+   Burnwatch never tracks its own statements (`costguard-`) or SQL-workspace ones (`workspace-`).
 3. **Dry run by default.** With `EXECUTE_REAL_ACTIONS=false` (the default), an approved REAL stop is
    recorded as `DRY_RUN` ("dry run: would stop …") and no API call is made.
 4. **Supported actions only.** For REAL resources the only action is stopping a Flink statement;
@@ -137,7 +137,7 @@ Nothing is stopped without a human, and real resources need three more gates:
    the same incident within 2 minutes.
 
 6. **Visible mode.** The UI header shows the mode the executor is actually running in (it writes a
-   heartbeat file, `.costguard/executor_status.json`): red **REAL ACTIONS ENABLED**, "real actions:
+   heartbeat file, `.burnwatch/executor_status.json`): red **REAL ACTIONS ENABLED**, "real actions:
    dry run", or "executor not running".
 7. **No silent loss.** If the executor cannot read an approved incident from Lightning Tables (after
    retrying ~30s), it records a `FAILED` action saying so instead of dropping the approval.
@@ -191,7 +191,7 @@ Tables available.
      `forgotten-dev-cluster`, `nightly-batch`), or use the UI's demo buttons.
 6. Optional: `.venv\Scripts\python scripts\export_schemas.py` re-exports `schemas/*.avsc` from Schema Registry.
 
-**Cost:** the CostGuard statements use CFUs while they run. When you are done, stop all
+**Cost:** the Burnwatch statements use CFUs while they run. When you are done, stop all
 `costguard-` statements (and any `coldchain-` ones) in the console.
 
 ## Demo script (≈2 min)
@@ -212,10 +212,15 @@ Tables available.
    **DONE** and the statement shows as stopped in the Confluent console; its burn drops to $0 on the
    collector's next cycle.
 
+**Resource names.** The project was first called CostGuard, and its live Confluent Cloud resources
+keep that prefix: topics and tables `costguard_*`, Flink statements `costguard-*`, `costguard_agent`,
+`costguard_llm`, `costguard_rtce_mcp` / `costguard_context_tool`, and consumer groups `costguard-*`.
+Renaming them would mean recreating the topics and redeploying the pipeline, so they stay as they are.
+
 ## Repository layout
 
 ```
-costguard/            config, Avro Kafka I/O, Lightning client, Confluent APIs, decisions,
+burnwatch/            config, Avro Kafka I/O, Lightning client, Confluent APIs, decisions,
                       executor + collector logic, simulator (sim/)
 flink/                01–07 Flink SQL (see table above)
 schemas/              Avro key/value schemas exported from Schema Registry

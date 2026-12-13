@@ -1,4 +1,4 @@
--- CostGuard tables. Flink owns every costguard_* table: each CREATE TABLE creates the Kafka
+-- Burnwatch tables. Flink owns every costguard_* table: each CREATE TABLE creates the Kafka
 -- topic and registers the Avro key/value schemas in Schema Registry.
 -- Append tables: DISTRIBUTED BY the key, changelog append.
 -- Upsert tables: PRIMARY KEY, changelog upsert, compacted topic (needed for Lightning Tables).

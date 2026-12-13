@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from costguard.kafka_io import KEY_FIELDS, key_record, prepare_value, to_avro_ts
+from burnwatch.kafka_io import KEY_FIELDS, key_record, prepare_value, to_avro_ts
 
 ALL_TOPICS = {
     "costguard_usage": "resource_id",
@@ -60,7 +60,7 @@ def test_tables_sql_defines_exactly_the_keyed_topics():
     import re
     from pathlib import Path
 
-    from costguard.sqlfiles import split_sql
+    from burnwatch.sqlfiles import split_sql
 
     stmts = split_sql((Path(__file__).parent.parent / "flink" / "01_tables.sql").read_text(encoding="utf-8"))
     found = {}

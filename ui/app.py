@@ -1,4 +1,4 @@
-"""CostGuard decision UI (local demo, unauthenticated).
+"""Burnwatch decision UI (local demo, unauthenticated).
 
     .venv\\Scripts\\uvicorn ui.app:app --port 8080
 
@@ -19,9 +19,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from costguard.decisions import make_decision, publish_decision
-from costguard.executor_logic import sql_quote
-from costguard.sim.catalog import SCENARIOS
+from burnwatch.decisions import make_decision, publish_decision
+from burnwatch.executor_logic import sql_quote
+from burnwatch.sim.catalog import SCENARIOS
 from ui.view_model import Dashboard, build_dashboard
 
 HERE = Path(__file__).parent
@@ -58,10 +58,10 @@ class UiState:
 
 
 def _real_deps() -> Deps:
-    from costguard.config import get_settings
-    from costguard.executor_status import STATUS_PATH, read_mode
-    from costguard.kafka_io import AvroProducer
-    from costguard.lightning import LightningClient
+    from burnwatch.config import get_settings
+    from burnwatch.executor_status import STATUS_PATH, read_mode
+    from burnwatch.kafka_io import AvroProducer
+    from burnwatch.lightning import LightningClient
 
     s = get_settings()
     producers: dict[str, AvroProducer] = {}
@@ -87,7 +87,7 @@ def _make_command(scenario: str, now: datetime) -> dict:
 
 
 def create_app(deps: Deps | None = None) -> FastAPI:
-    app = FastAPI(title="CostGuard")
+    app = FastAPI(title="Burnwatch")
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     ui = UiState()

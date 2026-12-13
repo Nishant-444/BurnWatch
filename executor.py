@@ -12,7 +12,7 @@ import time
 from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
 
-from costguard.executor_logic import ActionPlan, action_record, plan_action, sql_quote
+from burnwatch.executor_logic import ActionPlan, action_record, plan_action, sql_quote
 
 DECISIONS_TOPIC = "costguard_decisions"
 ACTIONS_TOPIC = "costguard_actions"
@@ -104,8 +104,8 @@ class Executor:
 
 
 def _start_heartbeat(execute_real: bool, prefixes: Sequence[str]) -> None:
-    """Keep the UI's mode badge truthful (see costguard/executor_status.py)."""
-    from costguard.executor_status import HEARTBEAT_S, STATUS_PATH, write_status
+    """Keep the UI's mode badge truthful (see burnwatch/executor_status.py)."""
+    from burnwatch.executor_status import HEARTBEAT_S, STATUS_PATH, write_status
 
     def beat() -> None:
         while True:
@@ -119,10 +119,10 @@ def _start_heartbeat(execute_real: bool, prefixes: Sequence[str]) -> None:
 
 
 def main() -> int:
-    from costguard.config import get_settings
-    from costguard.confluent_api import FlinkApi
-    from costguard.kafka_io import AvroProducer, consume
-    from costguard.lightning import LightningClient
+    from burnwatch.config import get_settings
+    from burnwatch.confluent_api import FlinkApi
+    from burnwatch.kafka_io import AvroProducer, consume
+    from burnwatch.lightning import LightningClient
 
     s = get_settings()
     ex = Executor(LightningClient(s), AvroProducer(s, ACTIONS_TOPIC), FlinkApi(s), s.execute_real_actions,

@@ -2,7 +2,7 @@ import json
 
 import httpx
 
-from costguard.config import Settings
+from burnwatch.config import Settings
 from scripts.enable_lightning import LT_TOPICS, RtceApi, create_body
 from tests.conftest import REQUIRED
 

@@ -1,4 +1,4 @@
-from costguard.config import Settings
+from burnwatch.config import Settings
 from tests.conftest import REQUIRED
 
 

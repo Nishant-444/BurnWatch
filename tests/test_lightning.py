@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from costguard.config import Settings
-from costguard.lightning import LightningClient, QueryResult, build_query_body, rows_from_response
+from burnwatch.config import Settings
+from burnwatch.lightning import LightningClient, QueryResult, build_query_body, rows_from_response
 from tests.conftest import REQUIRED
 
 QUERY_URL = "https://sql.us-east-1.aws.confluent.cloud/query/v1"

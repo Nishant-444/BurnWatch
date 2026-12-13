@@ -3,8 +3,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from costguard.config import Settings
-from costguard.lightning import QueryResult
+from burnwatch.config import Settings
+from burnwatch.lightning import QueryResult
 from tests.conftest import REQUIRED
 from ui.app import Deps, create_app
 from ui.view_model import build_dashboard, parse_ts

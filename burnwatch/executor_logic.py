@@ -1,4 +1,4 @@
-"""Turn an approved human decision into an action plan — the safety gate of CostGuard.
+"""Turn an approved human decision into an action plan — the safety gate of Burnwatch.
 
 A real resource is touched only when ALL hold: decision APPROVE, incident source REAL, the
 registry marks the resource action_allowlisted (exactly True), its name starts with one of the

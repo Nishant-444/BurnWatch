@@ -17,7 +17,7 @@ WITH (
 
 CREATE TOOL IF NOT EXISTS costguard_context_tool
 USING CONNECTION costguard_rtce_mcp
-COMMENT 'Read-only queries over CostGuard Lightning Tables (past human decisions)'
+COMMENT 'Read-only queries over Burnwatch Lightning Tables (past human decisions)'
 WITH (
   'type' = 'mcp',
   'allowed_tools' = 'getMetadata,queryData',

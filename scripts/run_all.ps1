@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Start the CostGuard processes (simulator, collector, executor, UI), each in its own window.
+  Start the Burnwatch processes (simulator, collector, executor, UI), each in its own window.
 
 .DESCRIPTION
   Run from anywhere:  .\scripts\run_all.ps1
@@ -52,7 +52,7 @@ foreach ($name in $commands.Keys) {
         # A process env var overrides .env for this window only.
         $cmd = "`$env:EXECUTE_REAL_ACTIONS='true'; $cmd"
     }
-    $full = "`$Host.UI.RawUI.WindowTitle = 'costguard $name'; Set-Location '$Root'; $cmd"
+    $full = "`$Host.UI.RawUI.WindowTitle = 'burnwatch $name'; Set-Location '$Root'; $cmd"
     if ($DryRun) {
         Write-Output "WOULD START $name $full"
         continue

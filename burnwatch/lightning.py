@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 
 import httpx
 
-from costguard.config import Settings
+from burnwatch.config import Settings
 
 _INT_TYPES = {"TINYINT", "SMALLINT", "INTEGER", "INT", "BIGINT"}
 _FLOAT_TYPES = {"DOUBLE", "FLOAT", "REAL", "DECIMAL", "NUMERIC"}

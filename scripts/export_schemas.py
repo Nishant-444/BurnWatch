@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from costguard.config import get_settings  # noqa: E402
-from costguard.kafka_io import sr_client  # noqa: E402
+from burnwatch.config import get_settings  # noqa: E402
+from burnwatch.kafka_io import sr_client  # noqa: E402
 
 
 def export_schemas(client, out_dir: Path) -> list[Path]:

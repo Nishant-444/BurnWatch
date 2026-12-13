@@ -3,7 +3,7 @@
     python collector.py           run forever
     python collector.py --once    one collection cycle, then exit
 
-Tracks every RUNNING statement in the environment except CostGuard's own (costguard-) and
+Tracks every RUNNING statement in the environment except Burnwatch's own (costguard-) and
 SQL-workspace ones (workspace-). One statement = 1 CFU at CFU_PRICE_USD_PER_HOUR. A statement
 that stops (or disappears) gets one final STOPPED record so its live burn drops to $0.
 """
@@ -12,7 +12,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
-from costguard.collector_logic import (
+from burnwatch.collector_logic import (
     resource_id_for,
     should_track,
     statement_to_resource,
@@ -63,9 +63,9 @@ class Collector:
 
 
 def main() -> int:
-    from costguard.config import get_settings
-    from costguard.confluent_api import FlinkApi, MetricsApi
-    from costguard.kafka_io import AvroProducer
+    from burnwatch.config import get_settings
+    from burnwatch.confluent_api import FlinkApi, MetricsApi
+    from burnwatch.kafka_io import AvroProducer
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--once", action="store_true", help="run one cycle and exit")

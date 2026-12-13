@@ -11,7 +11,7 @@ def test_plan_names_and_target_phases():
 
 
 def test_placeholder_values_come_from_settings_upper_cased():
-    from costguard.config import Settings
+    from burnwatch.config import Settings
     from scripts.run_flink import placeholder_values
     from tests.conftest import REQUIRED
     vals = placeholder_values(Settings(_env_file=None, **REQUIRED))

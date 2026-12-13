@@ -11,7 +11,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from costguard.sim.catalog import SCENARIOS
+from burnwatch.sim.catalog import SCENARIOS
 
 
 def make_command(scenario: str, now: datetime) -> dict:
@@ -25,7 +25,7 @@ def _log(msg: str) -> None:
 
 
 def _watch_commands(settings, engine, lock) -> None:
-    from costguard.kafka_io import consume
+    from burnwatch.kafka_io import consume
 
     for cmd in consume(settings, "costguard_sim_commands", "costguard-simulator-commands"):
         if cmd.get("command") != "TRIGGER":
@@ -39,7 +39,7 @@ def _watch_commands(settings, engine, lock) -> None:
 
 
 def _watch_actions(settings, engine, lock) -> None:
-    from costguard.kafka_io import consume
+    from burnwatch.kafka_io import consume
 
     for action in consume(settings, "costguard_actions", "costguard-simulator-actions"):
         if action.get("source") != "SIM":
@@ -62,9 +62,9 @@ def _daemon(target, *args) -> None:
 
 
 def run(settings, interval_s: int) -> None:
-    from costguard.kafka_io import AvroProducer
-    from costguard.sim.catalog import build_catalog
-    from costguard.sim.engine import SimEngine
+    from burnwatch.kafka_io import AvroProducer
+    from burnwatch.sim.catalog import build_catalog
+    from burnwatch.sim.engine import SimEngine
 
     engine = SimEngine(build_catalog(datetime.now(timezone.utc)), random.Random())
     lock = threading.Lock()
@@ -99,11 +99,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--interval", type=int, help="seconds between samples (default: SIM_INTERVAL_S)")
     args = p.parse_args(argv)
 
-    from costguard.config import get_settings
+    from burnwatch.config import get_settings
 
     settings = get_settings()
     if args.trigger:
-        from costguard.kafka_io import AvroProducer
+        from burnwatch.kafka_io import AvroProducer
 
         cmd = make_command(args.trigger, datetime.now(timezone.utc))
         producer = AvroProducer(settings, "costguard_sim_commands")

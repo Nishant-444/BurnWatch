@@ -12,7 +12,7 @@ from confluent_kafka.schema_registry import SchemaRegistryClient
 from confluent_kafka.schema_registry.avro import AvroDeserializer, AvroSerializer
 from confluent_kafka.serialization import MessageField, SerializationContext
 
-from costguard.config import Settings
+from burnwatch.config import Settings
 
 # Topic -> key column (Flink names the key record's single field after the PK/distribution column).
 KEY_FIELDS: dict[str, str] = {

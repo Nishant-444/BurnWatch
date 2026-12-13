@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from costguard.decisions import make_decision, publish_decision
+from burnwatch.decisions import make_decision, publish_decision
 
 NOW = datetime(2026, 12, 12, 14, 0, tzinfo=timezone.utc)
 FIELDS = {"incident_id", "resource_id", "decision", "reason", "decided_by", "decided_at"}

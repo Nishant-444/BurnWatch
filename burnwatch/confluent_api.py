@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 
-from costguard.config import Settings
+from burnwatch.config import Settings
 
 
 class FlinkApi:
