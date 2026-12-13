@@ -390,8 +390,8 @@ If the model wraps JSON in markdown fences, strip with `REGEXP_EXTRACT(r.respons
 
 **Files:** Create `README.md`, `scripts/run_all.ps1`
 
-- [ ] **Step 1:** `scripts/run_all.ps1` starts simulator, collector, executor, UI in separate windows (`Start-Process`).
-- [ ] **Step 2:** README: one-paragraph summary (user may rewrite), architecture diagram (from spec §5), table/topic list, how Streaming Agents and Lightning Tables are used, setup (Task 0 keys, `.env`, run order: `run_flink.py` 01→06, `enable_lightning.py`, `run_all.ps1`), demo script (below), safety model (allowlist, dry run, human approval), limitations (1 CFU approximation, price from config, MCP status).
+- [x] **Step 1:** `scripts/run_all.ps1` starts simulator, collector, executor, UI in separate windows (`Start-Process`).
+- [x] **Step 2:** README: one-paragraph summary (user may rewrite), architecture diagram (from spec §5), table/topic list, how Streaming Agents and Lightning Tables are used, setup (Task 0 keys, `.env`, run order: `run_flink.py` 01→06, `enable_lightning.py`, `run_all.ps1`), demo script (below), safety model (allowlist, dry run, human approval), limitations (1 CFU approximation, price from config, MCP status).
 - [ ] **Step 3:** Demo rehearsal (≤2 min): burn chart steady → trigger runaway-autoscale → incident card appears with agent rationale → Approve → log DONE, burn drops, savings tick → trigger nightly-batch → agent says EXPECTED → Reject "planned batch" → suppressed → real coldchain incident (REAL badge) → set `EXECUTE_REAL_ACTIONS=true`, restart executor, Approve → statement stops in console.
 - [ ] **Step 4 (USER):** Stream Lineage screenshot from console → upload publicly → link.
 - [ ] **Step 5:** `pytest -q` all green; push to the public GitHub repo; verify it opens logged-out.
